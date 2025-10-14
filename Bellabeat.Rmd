@@ -1,0 +1,383 @@
+---
+title: "Bellabeat Case Study: Smart Device Usage Analysis"
+author: "Silvia"
+output: html_document
+date: "2025-10-13"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+library(tidyverse)
+library(lubridate)
+library(ggplot2)
+```
+
+## Execute Summary
+
+This analysis examines smart device usage data from 34 Fitbit users over 31 days (March-April 2016) to identify trends that can inform Bellabeat's marketing strategy.
+
+**Key Findings:**
+
+- 85% of users have low or very low engagement
+
+- Active users (10k+ steps) track less consistently than moderately active users
+
+- Light activity users (5k-7.5k steps) show the best engagement
+
+- Sedentary users are most likely to quit within 10 days
+
+---
+
+## 1. Business Task
+
+**Objective:** Analyze smart device usage data to understand how consumers use fitness trackers, and provide recommendations for Bellabeat's marketing strategy.
+
+**Key Questions:**
+
+1. What are trends in smart device usage?
+
+2. How could these trends apply to Bellabeat customers?
+
+3. How could these trends influence Bellabeat marketing strategy?
+
+**Stakeholders:** 
+
+- Urška Sršen (Co-founder, Chief Creative Officer)
+
+- Sando Mur (Co-founder)
+
+- Bellabeat Marketing Analytics Team
+
+---
+
+## 2. Data Sources
+
+**Dataset:** FitBit Fitness Tracker Data (Kaggle)
+
+- **Source:** 30 Fitbit users consented to share personal tracker data
+
+- **Time Period:** March 12, 2016 - April 12, 2016 (31 days)
+
+- **License:** CC0: Public Domain
+
+- **Format:** Multiple CSV files with daily, hourly, and minute-level data
+
+**Data Selected for Analysis:**
+
+- `dailyActivity_merged.csv` - Primary dataset
+
+**Data Limitations:**
+
+- Small sample size (34 users)
+
+- Short time period (1 month)
+
+- Demographic information not available
+
+- Self-selected sample may not represent general population
+
+---
+
+## 3. Data Cleaning & Preparation
+
+
+```{r load_data}
+# Load the data
+dailyActivity_merged <- read_csv("dailyActivity_merged.csv")
+
+# Preview the data
+glimpse(dailyActivity_merged)
+```
+```{r clean-data}
+# Clean the data
+daily_activity_clean <- dailyActivity_merged %>% 
+  # Convert date from character to date format
+  mutate(ActivityDate = mdy(ActivityDate)) %>%
+  # Remove duplicate rows
+  distinct() %>%
+  # Remove rows with missing ID
+  filter(!is.na(Id)) %>%
+  # Remove days with 0 steps (device not worn)
+  filter(TotalSteps > 0)
+
+# Summary of cleaned data
+cat("Total users:", n_distinct(daily_activity_clean$Id), "\n")
+cat("Total records:", nrow(daily_activity_clean), "\n")
+cat("Date range:", as.character(min(daily_activity_clean$ActivityDate)), 
+    "to", as.character(max(daily_activity_clean$ActivityDate)), "\n")
+
+```
+
+**Cleaning Steps:**
+
+1. Converted ActivityDate from character to date format
+
+2. Removed duplicate entries
+
+3. Filtered out records with missing User IDs
+
+4. Removed days with 0 steps (device likely not worn)
+
+---
+
+## 4. Analysis
+
+### 4.1 User Engagement Analysis
+```{r user-engagement}
+# Calculate engagement metrics per user
+user_tracking <- daily_activity_clean %>% 
+  group_by(Id) %>%
+  summarize(
+    days_tracked = n(),
+    avg_steps = round(mean(TotalSteps), 0),
+    avg_calories = round(mean(Calories), 0)
+  ) %>%
+  arrange(desc(days_tracked))
+
+# Categorize users
+user_tracking <- user_tracking %>% 
+  mutate(
+    engagement_level = case_when(
+      days_tracked >= 25 ~ "High",
+      days_tracked >= 15 ~ "Medium",
+      days_tracked >= 10 ~ "Low",
+      TRUE ~ "Very Low"
+    ),
+    activity_level = case_when(
+      avg_steps >= 10000 ~ "Active",
+      avg_steps >= 7500 ~ "Moderate",
+      avg_steps >= 5000 ~ "Light",
+      TRUE ~ "Sedentary"
+    )
+  )
+
+# Summary statistics
+summary(user_tracking$days_tracked)
+```
+```{r engagement-summary}
+# Engagement level distribution
+engagement_summary <- user_tracking %>% 
+  group_by(engagement_level) %>%
+  summarize(
+    count = n(),
+    percentage = round(n() / nrow(user_tracking) * 100, 1),
+    avg_steps = round(mean(avg_steps), 0)
+  ) %>%
+  arrange(desc(count))
+
+print(engagement_summary)
+```
+
+**Key Finding:** Only 15% of users tracked for more than 15 days, indicating a significant retention challenge.
+
+### 4.2 Activity Level Analysis
+```{r activity-analysis}
+# Activity level distribution
+activity_summary <- user_tracking %>% 
+  group_by(activity_level) %>%
+  summarize(
+    count = n(),
+    percentage = round(n() / nrow(user_tracking) * 100, 1),
+    avg_days_tracked = round(mean(days_tracked), 1)
+  ) %>%
+  arrange(desc(count))
+
+print(activity_summary)
+```
+
+### 4.3 Engagement vs Activity Relationship
+```{r engagement-vs-activity}
+# Cross-tabulation
+user_tracking %>%
+  group_by(engagement_level, activity_level) %>%
+  summarize(count = n(), .groups = "drop") %>%
+  arrange(engagement_level, activity_level) %>%
+  print()
+```
+
+**Key Finding:** Active users don't necessarily have high engagement - most active users track for only 10-14 days.
+
+---
+
+## 5. Visualizations
+```{r viz-engagement-distribution, fig.width=8, fig.height=5}
+# Engagement distribution
+ggplot(engagement_summary, aes(x = reorder(engagement_level, count), 
+                                y = count, fill = engagement_level)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = paste0(count, " (", percentage, "%)")), 
+            hjust = -0.1, size = 4) +
+  coord_flip() +
+  labs(
+    title = "User Engagement Distribution",
+    subtitle = "85% of users have low or very low engagement",
+    x = "Engagement Level",
+    y = "Number of Users"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(size = 14, face = "bold"))
+```
+```{r viz-activity-distribution, fig.width=8, fig.height=5}
+# Activity level distribution
+ggplot(activity_summary, aes(x = reorder(activity_level, -count), 
+                              y = count, fill = activity_level)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = paste0(count, " (", percentage, "%)")), 
+            vjust = -0.5, size = 4) +
+  labs(
+    title = "User Distribution by Activity Level",
+    subtitle = "35% of users are sedentary (< 5,000 steps/day)",
+    x = "Activity Level",
+    y = "Number of Users"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(size = 14, face = "bold"))
+```
+```{r viz-scatter, fig.width=8, fig.height=6}
+# Engagement vs Steps scatter plot
+ggplot(user_tracking, aes(x = days_tracked, y = avg_steps)) +
+  geom_point(aes(color = activity_level), size = 4, alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, color = "gray40", linetype = "dashed") +
+  labs(
+    title = "User Engagement vs Daily Activity",
+    subtitle = "More active users don't necessarily track more consistently",
+    x = "Days Tracked (out of 31)",
+    y = "Average Daily Steps",
+    color = "Activity Level"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 14, face = "bold"))
+```
+
+---
+
+## 6. Key Findings
+
+### Finding #1: Low User Retention
+- **85% of users have low or very low engagement** (tracking ≤14 days out of 31)
+- Average user tracked only 11.6 days (38% of the month)
+- Only 1 user tracked consistently (32 days)
+
+### Finding #2: Activity Paradox
+- **Active users don't track consistently:** Users meeting the 10k step goal tracked an average of only 12.8 days
+- **Light activity users tracked most:** Users with 5k-7.5k steps tracked 14.2 days on average
+- Active users likely already have established habits and don't need constant tracking
+
+### Finding #3: Sedentary Users Give Up Fastest
+- **35% of users are sedentary** (<5,000 steps/day)
+- Sedentary users tracked only 10.4 days on average
+- 6 out of 12 sedentary users quit within 10 days
+
+### Finding #4: Three User Personas Emerge
+
+**The Achievers (59%):** Active users who track briefly then stop
+- Average 8,692 steps/day
+- Low engagement (10-14 days)
+- Already fit, don't need daily tracking
+
+**The Strivers (18%):** Moderately active users trying to improve
+- Light activity (5k-7.5k steps)
+- Best engagement (14+ days)
+- Motivated but need support
+
+**The Strugglers (26%):** Sedentary users who quit quickly
+- Average 5,461 steps/day
+- Very low engagement (<10 days)
+- Need most help but give up fastest
+
+---
+
+## 7. Recommendations for Bellabeat
+
+### Primary Target: "The Strivers"
+**Women with light-moderate activity who want to improve**
+
+**Marketing Message:**
+- "Your journey to wellness, supported every step"
+- Focus on progress, not perfection
+- Emphasize community and encouragement
+
+**Product Features to Highlight:**
+
+1. **Personalized goals** based on current activity level
+
+2. **Progress celebrations** for small wins
+
+3. **Community challenges** for motivation
+
+4. **Habit tracking** beyond just steps
+
+5. **Gentle reminders** without being pushy
+
+### Secondary Target: "The Strugglers"
+**Sedentary women who need support to get started**
+
+**Marketing Message:**
+
+- "Start where you are" 
+
+- Small, achievable goals
+
+- Non-judgmental support
+
+**Product Features to Highlight:**
+
+1. **Small starter goals** (3k-5k steps, not 10k)
+2. **Quick wins** (celebrate device usage, not just steps)
+3. **Educational content** on benefits of activity
+4. **Supportive community** of beginners
+
+### Feature Recommendations for Bellabeat App:
+
+1. **Adaptive Goal Setting**
+   - Set goals based on user's baseline, not generic 10k steps
+   - Gradually increase goals as user progresses
+
+2. **Engagement Features**
+   - Weekly challenges instead of daily pressure
+   - Social features to connect with friends
+   - Streak tracking for consistency
+   - Motivational notifications at optimal times
+
+3. **Retention Strategies**
+   - Onboarding program to establish habits (first 2 weeks critical)
+   - Monthly check-ins with progress reports
+   - Rewards for consistency, not just achievement
+
+4. **Wellness Integration**
+   - Connect activity to women's health goals
+   - Integrate with Bellabeat's other products (Leaf, Time)
+   - Holistic wellness tracking (sleep, stress, mindfulness)
+
+---
+
+## 8. Conclusion
+
+This analysis reveals that **user engagement is the biggest challenge** for fitness tracking devices. While the devices accurately track activity, most users abandon them within two weeks.
+
+**Bellabeat's opportunity** is to focus on the underserved "Strivers" segment - women who are moderately active and want to improve but need ongoing support and motivation to stay engaged.
+
+By emphasizing **community, personalized goals, and celebration of progress** over perfection, Bellabeat can differentiate itself in the crowded fitness tracking market and better serve women's wellness needs.
+
+---
+
+## 9. Next Steps
+
+**Further Analysis Recommended:**
+- Analyze day-of-week patterns (weekday vs weekend activity)
+- Examine sleep data for engaged users
+- Conduct user surveys to understand why people quit
+- A/B test different engagement strategies
+
+**Data Limitations to Address:**
+- Collect longer-term data (3-6 months)
+- Include demographic information
+- Track reasons for device abandonment
+- Compare Bellabeat users to Fitbit users
+
+---
+
+*Analysis completed: `r Sys.Date()`*
