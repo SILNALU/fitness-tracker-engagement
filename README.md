@@ -4,7 +4,7 @@
 ![RStudio](https://img.shields.io/badge/RStudio-75AADB?style=for-the-badge&logo=RStudio&logoColor=white)
 ![Tidyverse](https://img.shields.io/badge/tidyverse-1A162D?style=for-the-badge&logo=tidyverse&logoColor=white)
 [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=for-the-badge&logo=Kaggle&logoColor=white)](https://www.kaggle.com/code/silvianavoluque/bellabeat-analysis)
-[![View Notebook](https://img.shields.io/badge/View%20on%20Kaggle-blue?style=flat-square)]([YOUR-KAGGLE-URL-HERE](https://www.kaggle.com/code/silvianavoluque/bellabeat-analysis))
+[![View Notebook](https://img.shields.io/badge/View%20on%20Kaggle-blue?style=flat-square)](https://www.kaggle.com/code/silvianavoluque/bellabeat-analysis)
 
 ## 📋 Project Overview
 
