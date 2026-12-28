@@ -1,33 +1,38 @@
-# Fitness trackers: how long do people keep using them?
+# Fitness trackers: do people give up after two weeks?
 
-A case study on how people use smart devices, set around the wellness technology company Bellabeat.
+One file said yes. A second file, with the same people and the same dates, said no.
 
-![Each dot is one of 34 people. Nine tracked for under 10 days, 20 for 10 to 14 days, four for 15 to 24 days and one for 25 days or more.](fitness-tracker-chart.png)
+![Two dot charts of how many days each of 34 people wore a tracker. In the daily file, 5 reach 15 days. In the hourly file, 29 do.](figures/real-answer-1.png)
 
 **Tools:** R, tidyverse, R Markdown
 
-**Data:** Fitbit data shared on Kaggle (CC0). 34 people, 12 March to 12 April 2016. 457 daily records, 396 after cleaning.
+**Data:** [Fitbit data shared on Kaggle](https://www.kaggle.com/datasets/arashnic/fitbit) (CC0). 34 people, 12 March to 12 April 2016. The case study is set around Bellabeat, a wellness technology company.
 
 ## What I found
 
-- Only 5 of 34 people (15%) tracked for 15 days or more.
-- The median was 12 days.
-- Being active did not mean tracking for longer: people averaging 10,000 steps or more tracked for 12.8 days, and people averaging 5,000 to 7,499 tracked for 14.2.
-- 12 of 34 people averaged fewer than 5,000 steps a day.
+- **My first answer was wrong.** The daily file shows only 5 of 34 people wearing the tracker for 15 days or more. It looks like people give up.
+- **The file was incomplete.** 23 of 35 people start on the same day, 1 April. Most of March is missing.
+- **Most people kept wearing it.** The hourly file shows 29 of 34 people reaching 15 days. The typical person wore it on 30 of 32.
+- **People who walk least wear it least:** 17 of 32 days for people under 5,000 steps a day, against 31 for people over 10,000.
+
+![Line chart of people with recorded steps each day. The hourly file stays between 18 and 32 people all month. The daily file stays under 10 until 1 April, then matches it.](figures/two-files-1.png)
 
 ## What I would recommend
 
-1. Focus on the first two weeks, when most people stop.
-2. Set goals from each person's own starting point, not 10,000 steps for everyone.
-3. Reward consistency, not only high step counts.
+1. Do not build a campaign around a two-week drop-off. The data does not show one.
+2. Look at the second month instead, when the number of people recording falls from 33 to 22.
+3. Give people who walk less a goal of their own, not 10,000 steps for everyone.
 
 ## Limits
 
-This is a small sample from 2016, with no information on age or gender. It suggests questions to test, not firm conclusions.
+This is a small sample of volunteers from 2016, with no information on age or gender. It suggests questions to test, not firm conclusions.
 
 ## Files
 
-- `Bellabeat.Rmd`: code and notes
-- `Bellabeat.html`: full report
+- [`fitness-tracker-analysis.md`](fitness-tracker-analysis.md): full report, with code and charts
+- `fitness-tracker-analysis.Rmd`: source of the report
+- `brand_theme.R`: chart colours and fonts
 
-Case study from the Google Data Analytics certificate.
+To run it, download the data from Kaggle, save the two exports in `data/mar-apr/` and `data/apr-may/` and knit the `.Rmd`.
+
+Case study from the Google Data Analytics certificate. I used Claude, an AI assistant, to help review and restructure this analysis.
