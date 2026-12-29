@@ -6,7 +6,7 @@ One file said yes. A second file, with the same people and the same dates, said 
 
 **Tools:** R, tidyverse, R Markdown
 
-**Data:** [Fitbit data shared on Kaggle](https://www.kaggle.com/datasets/arashnic/fitbit) (CC0). 34 people, 12 March to 12 April 2016. The case study is set around Bellabeat, a wellness technology company.
+**Data:** [Fitbit data shared on Kaggle](https://www.kaggle.com/datasets/arashnic/fitbit) (CC0). 35 people, 34 of them with recorded steps, 12 March to 12 April 2016. The case study is set around Bellabeat, a wellness technology company.
 
 ## What I found
 
