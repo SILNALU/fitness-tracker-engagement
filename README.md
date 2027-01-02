@@ -35,4 +35,4 @@ This is a small sample of volunteers from 2016, with no information on age or ge
 
 To run it, download the data from Kaggle, save the two exports in `data/mar-apr/` and `data/apr-may/` and knit the `.Rmd`.
 
-Case study from the Google Data Analytics certificate. I used Claude, an AI assistant, to help review and restructure this analysis.
+Case study from the Google Data Analytics certificate.
